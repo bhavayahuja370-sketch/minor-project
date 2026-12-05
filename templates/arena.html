@@ -1,0 +1,300 @@
+{% from "_mask.html" import mask, mask_defs %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ config.appName }} Arena</title>
+  <script>
+    try { const t = localStorage.getItem('nova-theme'); document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch { }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/arena.css') }}">
+</head>
+<body>
+  {{ mask_defs() }}
+  <div class="backdrop" aria-hidden="true"></div>
+  <!-- One sword, reused by the duel screens -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="blade" x1="0" x2="1"><stop offset="0" stop-color="#f5f7fa"/><stop offset=".5" stop-color="#c9d1dc"/><stop offset="1" stop-color="#8e99a8"/></linearGradient>
+      <g id="sword">
+        <path d="M57 6 L63 6 L63 78 L60 86 L57 78 Z" fill="url(#blade)"/>
+        <rect x="44" y="78" width="32" height="6" rx="3" fill="#d4a017"/>
+        <rect x="56.5" y="84" width="7" height="22" rx="3" fill="#5b3a1e"/>
+        <circle cx="60" cy="110" r="5" fill="#d4a017"/>
+      </g>
+    </defs>
+  </svg>
+  <header class="bar">
+    <a class="logo" href="/">{{ mask() }}{{ config.appName }}</a>
+    <nav class="links">
+      <a href="/chat">Chat</a>
+      <a href="/arena" class="active">Arena</a>
+    </nav>
+    <div class="bar-right">
+      <button class="icon-btn" id="themeToggle" aria-label="Switch theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <button class="user-pill" id="userPill" hidden title="Sign out">
+        <span class="avatar" id="pillAvatar"></span><span id="pillName"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- Sign in / create account ------------------------------------------ -->
+    <section class="view auth" id="authView" hidden>
+      {{ mask('big intro') }}
+      <h1>Join the Arena.</h1>
+      <p class="sub">Compete with friends, climb the leaderboard, and never repeat a mistake.</p>
+      <div class="segmented" role="tablist" id="authTabs">
+        <button role="tab" data-auth="register" class="on">Create account</button>
+        <button role="tab" data-auth="login">Sign in</button>
+      </div>
+      <form class="auth-form" id="authForm">
+        <input class="field" id="authUser" autocomplete="username" placeholder="Username" maxlength="20" required>
+        <input class="field" id="authPass" type="password" autocomplete="new-password" placeholder="Password (6+ characters)" required>
+        <button class="btn" type="submit" id="authSubmit">Create account</button>
+        <p class="error-text" id="authError" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Home --------------------------------------------------------------- -->
+    <section class="view home" id="homeView" hidden>
+      <div class="profile">
+        <span class="avatar big" id="meAvatar"></span>
+        <div class="profile-main">
+          <div class="profile-top">
+            <h1 id="meName"></h1>
+            <span class="rank-chip" id="meRank"></span>
+          </div>
+          <div class="xp-bar"><span id="xpFill"></span></div>
+          <p class="xp-text" id="xpText"></p>
+        </div>
+        <dl class="stats">
+          <div><dt>Day streak</dt><dd id="statStreak">0</dd></div>
+          <div><dt>Best combo</dt><dd id="statCombo">0</dd></div>
+          <div><dt>This week</dt><dd id="statPlace">—</dd></div>
+        </dl>
+      </div>
+
+      <button class="nudge" id="nudge" hidden>
+        <span class="nudge-dot"></span><span id="nudgeText"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <div class="segmented wide" role="tablist" id="homeTabs">
+        <button role="tab" data-tab="play" class="on">Play</button>
+        <button role="tab" data-tab="board">Leaderboard</button>
+        <button role="tab" data-tab="badges">Badges</button>
+      </div>
+
+      <div class="tab" id="tab-play">
+        {% set icons = {
+          'practice': '<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
+          'recall': '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
+          'review': '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+          'daily': '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+          'duel': '<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5 14 2h3v3l-4.5 4.5"/>',
+          'exam': '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+        } %}
+        <div class="modes">
+          {% for m in config.modes %}
+          <button class="mode" data-mode="{{ m.id }}">
+            <span class="mode-tag" id="tag-{{ m.id }}"></span>
+            <span class="mode-icon mode-{{ m.id }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{{ icons[m.id] | safe }}</svg></span>
+            <b>{{ m.name }}</b>
+            <span>{{ m.text }}</span>
+          </button>
+          {% endfor %}
+        </div>
+        <h2 class="section-title">Mastery</h2>
+        <p class="section-sub">Accuracy over your last answers per topic. {{ config.arena.mastery_goal }}% on 3 different days = Mastered.</p>
+        <div class="mastery" id="mastery"></div>
+      </div>
+
+      <div class="tab" id="tab-board" hidden>
+        <div class="board-filters">
+          <div class="segmented small" id="periodTabs">
+            <button data-period="today">Today</button>
+            <button data-period="week" class="on">This week</button>
+            <button data-period="all">All time</button>
+            <button data-period="daily">Daily</button>
+          </div>
+          <select class="select" id="boardTopic">
+            <option value="">All topics</option>
+            {% for t in config.topics[1:] %}<option>{{ t }}</option>{% endfor %}
+          </select>
+        </div>
+        <ol class="board" id="board"></ol>
+      </div>
+
+      <div class="tab" id="tab-badges" hidden>
+        <div class="badges" id="badges"></div>
+      </div>
+    </section>
+
+    <!-- Playing ------------------------------------------------------------ -->
+    <section class="view play" id="playView" data-mode="practice" hidden>
+      <canvas class="code-rain" id="codeRain" aria-hidden="true"></canvas>
+      {{ mask('trial-mask watch') }}
+
+      <!-- Duel: VS intro with clashing swords -->
+      <div class="vs-intro" id="vsIntro" hidden aria-hidden="true">
+        <div class="vs-side left"><span class="avatar big" id="vsMeAv"></span><b id="vsMeName"></b></div>
+        <div class="vs-mid">
+          <svg class="swords big" viewBox="0 0 120 120"><use href="#sword" class="sword-l"/><use href="#sword" class="sword-r"/></svg>
+          <span class="vs-text">VS</span>
+        </div>
+        <div class="vs-side right"><span class="avatar big" id="vsThemAv"></span><b id="vsThemName"></b></div>
+      </div>
+
+      <!-- Exam: cover page -->
+      <div class="exam-cover" id="examCover">
+        <p class="paper-kicker">{{ config.appName }} Examination</p>
+        <h1>Mixed Paper</h1>
+        <dl class="paper-meta">
+          <div><dt>Questions</dt><dd>{{ config.arena.exam_questions }}</dd></div>
+          <div><dt>Time</dt><dd>{{ (config.arena.exam_questions * config.arena.exam_seconds_per_question / 60) | round | int }} minutes</dd></div>
+          <div><dt>Marks</dt><dd>1 each</dd></div>
+        </dl>
+        <ol class="paper-rules">
+          <li>Answer every question. You cannot go back.</li>
+          <li>No hints or answers are shown until the end.</li>
+          <li>The clock starts when you press Begin.</li>
+        </ol>
+        <div class="cover-actions">
+          <button class="btn btn-quiet" id="coverCancel">Not now</button>
+          <button class="btn ink" id="coverBegin">Begin exam</button>
+        </div>
+      </div>
+
+      <div class="play-top">
+        <button class="icon-btn" id="quitPlay" aria-label="Leave">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <div class="play-title"><b id="playMode"></b><span id="playProgress"></span></div>
+        <div class="play-score"><span class="combo" id="comboBadge" hidden></span><span id="playXp">0 XP</span></div>
+      </div>
+      <!-- Duel scoreboard -->
+      <div class="duel-board" id="duelBoard">
+        <div class="side me"><span class="avatar" id="dbMeAv"></span><b id="dbMeName"></b><strong id="dbMeScore">0</strong></div>
+        <svg class="swords" id="swords" viewBox="0 0 120 120"><use href="#sword" class="sword-l"/><use href="#sword" class="sword-r"/></svg>
+        <div class="side them"><strong id="dbThemScore">0</strong><b id="dbThemName"></b><span class="avatar" id="dbThemAv"></span></div>
+      </div>
+
+      <!-- Daily banner -->
+      <div class="daily-banner" id="dailyBanner">
+        <div class="cal"><span id="calMonth"></span><b id="calDay"></b></div>
+        <div class="daily-points"><span>Points</span><strong id="dailyPoints">0</strong></div>
+        <div class="daily-rank"><span>Live rank</span><strong id="dailyRank">—</strong></div>
+      </div>
+
+      <div class="timer" id="timer" hidden><span id="timerFill"></span><em id="timerText"></em></div>
+      <p class="rival" id="rival" hidden></p>
+
+      <article class="q-card" id="qCard">
+        <span class="tape" aria-hidden="true"></span>
+        <header class="paper-head">
+          <div><p class="paper-kicker">{{ config.appName }} Examination</p><p class="paper-candidate" id="paperCandidate"></p></div>
+          <p class="paper-clock" id="paperClock"></p>
+        </header>
+        <div class="fixed-dots" id="fixedDots"></div>
+        <p class="q-number" id="qNumber"></p>
+        <span class="topic-chip" id="qTopic"></span>
+        <h2 class="q-text" id="qText"></h2>
+        <div class="options" id="qOptions"></div>
+        <form class="typed" id="qTyped" hidden>
+          <input class="field" id="qInput" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Type your answer">
+          <button class="btn" type="submit">Check</button>
+        </form>
+        <div class="feedback" id="feedback" hidden>
+          <p class="verdict" id="verdict"></p>
+          <p class="why" id="why"></p>
+          <form class="fix" id="fixForm" hidden>
+            <label class="fix-label" id="fixLabel" for="fixInput"></label>
+            <div class="fix-row">
+              <input class="field" id="fixInput" autocomplete="off" spellcheck="false" maxlength="60">
+              <button class="btn" type="submit">Lock it in</button>
+            </div>
+          </form>
+          <p class="fix-label" id="fixTapLabel" hidden></p>
+          <button class="btn" id="nextBtn" hidden>Next</button>
+        </div>
+      </article>
+      <div class="answer-sheet" id="answerSheet" aria-label="Answer sheet"></div>
+      <p class="play-hint" id="playHint">Press 1–4 to answer, Enter for next.</p>
+    </section>
+
+    <!-- Results ------------------------------------------------------------ -->
+    <section class="view summary" id="summaryView" data-mode="practice" hidden>
+      <div class="result" id="result"></div>
+      <div class="result-actions">
+        <button class="btn btn-quiet" id="backHome">Back to Arena</button>
+        <button class="btn" id="playAgain">Play again</button>
+      </div>
+      <div id="report"></div>
+    </section>
+  </main>
+
+  <!-- Topic picker -------------------------------------------------------- -->
+  <dialog class="sheet" id="topicDialog" aria-labelledby="topicTitle">
+    <div class="sheet-head">
+      <h2 id="topicTitle">Choose a topic</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="topic-grid" id="topicGrid">
+      <button class="chip strong" data-topic="weakest">My weakest topic</button>
+      <button class="chip" data-topic="">All topics</button>
+      {% for t in config.topics[1:] %}<button class="chip" data-topic="{{ t }}">{{ t }}</button>{% endfor %}
+    </div>
+  </dialog>
+
+  <!-- Duels --------------------------------------------------------------- -->
+  <dialog class="sheet" id="duelDialog" aria-labelledby="duelTitle">
+    <div class="sheet-head">
+      <h2 id="duelTitle">Duels</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p class="section-sub">Same questions, {{ config.arena.duel_seconds }} seconds each. Most correct wins; if tied, the faster one wins. Winner takes {{ config.arena.duel_stake }} XP from the loser.</p>
+    <form class="duel-form" id="duelForm">
+      <input class="field" id="duelOpponent" placeholder="Friend's username (or leave empty for a code)" maxlength="20">
+      <div class="fix-row">
+        <select class="select" id="duelTopic">
+          <option value="">All topics</option>
+          {% for t in config.topics[1:] %}<option>{{ t }}</option>{% endfor %}
+        </select>
+        <button class="btn" type="submit">Challenge</button>
+      </div>
+    </form>
+    <p class="code-box" id="codeBox" hidden></p>
+    <form class="inline-form" id="joinForm">
+      <input id="joinCode" placeholder="Have a code? Enter it" maxlength="6" autocomplete="off">
+      <button class="btn btn-quiet" type="submit">Join</button>
+    </form>
+    <p class="sheet-status" id="duelStatus"></p>
+    <h3 class="list-title">Your duels</h3>
+    <ul class="duel-list" id="duelList"></ul>
+  </dialog>
+
+  <!-- Level up ------------------------------------------------------------ -->
+  <dialog class="sheet small celebrate" id="levelDialog">
+    {{ mask('big intro') }}
+    <p class="eyebrow">Level up</p>
+    <h2 id="levelName"></h2>
+    <button class="btn" data-close>Keep going</button>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>window.NOVA = {{ config | tojson }};</script>
+  <script src="{{ url_for('static', filename='js/ambient.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/arena.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/egg.js') }}"></script>
+</body>
+</html>

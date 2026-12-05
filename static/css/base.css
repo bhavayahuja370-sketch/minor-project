@@ -1,0 +1,340 @@
+/* ==========================================================================
+   Nova — shared design tokens.
+   Change colours, fonts, corner radius or animation speed HERE ONLY.
+   Both pages (landing + chat) read these variables.
+   ========================================================================== */
+:root {
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "SF Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --accent: #0071e3;          /* buttons & links */
+  --accent-hover: #0077ed;
+  --success: #30a46c;
+  --danger: #e5484d;
+
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+
+  --ease: cubic-bezier(.22, 1, .36, 1);       /* smooth decelerate */
+  --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+  --fast: 180ms;
+  --slow: 600ms;
+
+  /* light theme */
+  --bg: #fbfbfd;
+  --bg-elev: #ffffff;
+  --bg-soft: #f2f2f5;
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --line: rgba(0, 0, 0, .08);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .06);
+  --user-bubble: #0071e3;
+  --user-text: #fff;
+  --selected: #ffffff;        /* selected tab in a segmented control */
+  /* liquid glass */
+  --glass-bg: rgba(255, 255, 255, .6);
+  --glass-border: rgba(0, 0, 0, .06);
+  --glass-hi: rgba(255, 255, 255, .9);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, .06);
+  --side-bg: rgba(248, 248, 250, .78);
+  --lens-bg: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, .8));
+  --aurora-o: .13;
+  --glyph-o: 1;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #000;
+  --bg-elev: #161617;
+  --bg-soft: #1d1d1f;
+  --text: #f5f5f7;
+  --text-2: #a1a1a6;
+  --line: rgba(255, 255, 255, .1);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .4);
+  --accent: #2997ff;
+  --accent-hover: #47a6ff;
+  --selected: #3a3a3c;
+  --glass-bg: rgba(28, 28, 30, .55);
+  --glass-border: rgba(255, 255, 255, .08);
+  --glass-hi: rgba(255, 255, 255, .06);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+  --side-bg: rgba(14, 14, 16, .82);
+  --lens-bg: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .07));
+  --aurora-o: .09;
+  --glyph-o: .8;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); text-decoration: none; }
+img, svg { display: block; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+/* Buttons ---------------------------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 22px;
+  border: 0; border-radius: 999px;
+  background: var(--accent); color: #fff;
+  font-weight: 500; font-size: 15px; letter-spacing: -.01em;
+  transition: background var(--fast) var(--ease), transform var(--fast) var(--ease), opacity var(--fast);
+}
+.btn:hover { background: var(--accent-hover); }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .5; cursor: default; transform: none; }
+.btn-quiet { background: var(--bg-soft); color: var(--text); }
+.btn-quiet:hover { background: var(--line); }
+
+.icon-btn {
+  display: inline-grid; place-items: center;
+  width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 999px; background: transparent; color: var(--text-2);
+  transition: background var(--fast) var(--ease), color var(--fast), transform var(--fast) var(--ease);
+}
+.icon-btn:hover { background: var(--bg-soft); color: var(--text); }
+.icon-btn:active { transform: scale(.92); }
+.icon-btn svg { width: 20px; height: 20px; }
+
+.logo { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; letter-spacing: -.02em; }
+/* Liquid glass ------------------------------------------------------------ */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 rgba(0, 0, 0, .04), var(--glass-shadow);
+}
+
+/* Topic backdrop (built by ambient.js; colours/symbols from content.py) ---- */
+@property --art-1 { syntax: "<color>"; inherits: true; initial-value: #7c5cff; }
+@property --art-2 { syntax: "<color>"; inherits: true; initial-value: #2f81f7; }
+:root { transition: --art-1 1.4s var(--ease), --art-2 1.4s var(--ease); }
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(120px) saturate(.7); opacity: var(--aurora-o); will-change: transform; }
+.aurora i:nth-child(1) { width: 62vmax; height: 62vmax; left: -18vmax; top: -24vmax; background: var(--art-1); animation: drift-a 38s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { width: 52vmax; height: 52vmax; right: -16vmax; bottom: -22vmax; background: var(--art-2); animation: drift-b 46s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { width: 32vmax; height: 32vmax; left: 42%; top: 30%; background: color-mix(in srgb, var(--art-1) 50%, var(--art-2)); opacity: calc(var(--aurora-o) * .55); animation: drift-c 54s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate(14vw, 10vh) scale(1.1); } }
+@keyframes drift-b { to { transform: translate(-12vw, -8vh) scale(.92); } }
+@keyframes drift-c { to { transform: translate(-18vw, 14vh) scale(1.2); } }
+.grid-dots {
+  position: absolute; inset: 0; opacity: .35;
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1.4px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 42%, #000 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 42%, #000 25%, transparent 78%);
+}
+.glyphs {      /* keep the middle (where you read) clean; symbols live near the edges */
+  position: absolute; inset: 0; opacity: var(--glyph-o);
+  -webkit-mask-image: radial-gradient(ellipse 48% 42% at 48% 46%, transparent 55%, #000 100%);
+  mask-image: radial-gradient(ellipse 48% 42% at 48% 46%, transparent 55%, #000 100%);
+}
+.glyphs span {
+  position: absolute; white-space: nowrap; font-family: var(--mono); font-weight: 500; letter-spacing: -.01em;
+  color: color-mix(in srgb, var(--art-1) 40%, var(--text)); opacity: var(--o);
+  animation: glyph-float var(--d) ease-in-out var(--delay) infinite alternate;
+  transition: opacity .32s var(--ease), filter .32s var(--ease);
+}
+.glyphs span:nth-child(even) { color: color-mix(in srgb, var(--art-2) 40%, var(--text)); }
+.glyphs span.swap { opacity: 0 !important; filter: blur(8px); }
+@keyframes glyph-float { from { transform: translateY(0) rotate(var(--r)); } to { transform: translateY(-46px) rotate(var(--r)); } }
+.grain {
+  position: absolute; inset: 0; opacity: .06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Full-screen click effects (ambient.js) ---------------------------------- */
+.fx { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.fx-ripple::before {
+  content: ""; position: absolute; left: var(--x); top: var(--y); width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--art-1) 35%, transparent), color-mix(in srgb, var(--art-2) 18%, transparent) 60%, transparent 72%);
+  backdrop-filter: blur(10px) saturate(160%); -webkit-backdrop-filter: blur(10px) saturate(160%);
+  animation: fx-ripple .8s var(--ease) forwards;
+}
+@keyframes fx-ripple { 0% { transform: scale(0); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(90); opacity: 0; } }
+.fx-deck { background: rgba(0, 0, 0, .18); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: fade-in .3s both; transition: opacity .3s; }
+.fx-deck.out { opacity: 0; }
+.fx-deck i {
+  position: absolute; width: 150px; height: 200px; border-radius: 18px;
+  background: linear-gradient(135deg, #0071e3, #7c5cff); box-shadow: 0 20px 50px rgba(0, 0, 0, .3), inset 0 0 0 1px rgba(255, 255, 255, .35);
+}
+.fx-deck i:nth-child(odd) { background: linear-gradient(135deg, var(--art-1), var(--art-2)); }
+.fx-portal {
+  display: grid; place-content: center; justify-items: center; gap: 14px; overflow: hidden;
+  background: radial-gradient(circle at var(--x) var(--y), #ffd60a, #ff9f0a 22%, #ff375f 48%, #bf5af2 75%, #5e5ce6);
+  clip-path: circle(0 at var(--x) var(--y)); animation: fx-open .7s cubic-bezier(.7, 0, .3, 1) forwards;
+}
+@keyframes fx-open { to { clip-path: circle(150% at var(--x) var(--y)); } }
+.fx-trophy { width: 120px; height: 120px; color: #fff; filter: drop-shadow(0 12px 30px rgba(0, 0, 0, .25)); animation: fx-bounce .9s .25s cubic-bezier(.34, 1.8, .64, 1) both; }
+.fx-trophy svg { width: 100%; height: 100%; }
+@keyframes fx-bounce { from { transform: scale(0) rotate(-30deg); } 60% { transform: scale(1.15) rotate(8deg); } to { transform: scale(1) rotate(0); } }
+.fx-word { color: #fff; font-size: clamp(36px, 8vw, 64px); font-weight: 800; letter-spacing: -.04em; animation: rise .6s .45s var(--ease) both; }
+.fx-portal i {
+  position: absolute; left: var(--x); top: var(--y); width: 10px; height: 14px; border-radius: 3px;
+  animation: fx-confetti 1s cubic-bezier(.2, .8, .3, 1) both;
+}
+.fx-portal i.star { width: 14px; height: 14px; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); border-radius: 0; }
+@keyframes fx-confetti { from { transform: translate(0, 0) rotate(0) scale(.3); opacity: 1; } to { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1); opacity: 0; } }
+.fx-arrive { --x: 50%; --y: 50%; clip-path: circle(150% at 50% 50%); animation: fx-close .8s .1s cubic-bezier(.7, 0, .3, 1) forwards; }
+.fx-arrive .fx-trophy { animation: none; }
+@keyframes fx-close { to { clip-path: circle(0 at 50% 50%); } }
+
+/* Nova Guardian mask (the logo, see templates/_mask.html) ---------------- */
+:root {
+  --mask-rim-1: #6ee7ff;  --mask-rim-2: #a78bfa;  --mask-rim-3: #f0abfc;
+  --mask-face-1: #1f2547; --mask-face-2: #0b0e1f;
+  --mask-visor: #04060d;  --mask-eye: #5fe3ff;    --mask-grille: rgba(255, 255, 255, .35);
+}
+.guardian {   /* unlocked by passing the secret trial: the mask turns gold */
+  --mask-rim-1: #ffe08a; --mask-rim-2: #f5b700; --mask-rim-3: #ff8a3d; --mask-eye: #ffcf4a;
+}
+.logo-mark { flex: none; width: 24px; height: 24px; overflow: visible; filter: drop-shadow(0 2px 6px rgba(95, 140, 255, .35)); }
+.logo-mark .nm-eye { transform-box: fill-box; transform-origin: center; animation: nm-blink 7s infinite, nm-breathe 4s ease-in-out infinite; }
+.logo-mark .nm-eye:last-child { animation-delay: .04s, .04s; }
+.logo-mark .nm-star { transform-box: fill-box; transform-origin: center; animation: nm-twinkle 6s ease-in-out infinite; }
+@keyframes nm-blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes nm-breathe { 50% { opacity: .72; } }
+@keyframes nm-twinkle { 0%, 80%, 100% { transform: scale(1) rotate(0); } 88% { transform: scale(1.35) rotate(45deg); } }
+
+/* hover: the visor scans once and the eyes flare */
+.logo:hover .logo-mark .nm-scan, .logo-mark.scan .nm-scan { animation: nm-scan .7s var(--ease); }
+.logo:hover .logo-mark .nm-eyes, .logo-mark.scan .nm-eyes { filter: url(#nm-glow) brightness(1.6); }
+@keyframes nm-scan { 0% { opacity: 0; transform: translateY(-6px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(6px); } }
+
+/* intro: the mask draws itself, then the eyes ignite */
+.logo-mark.intro .nm-shell { stroke-dasharray: 100; animation: nm-draw 1.3s var(--ease) both; }
+.logo-mark.intro .nm-shell { fill-opacity: 1; }
+.logo-mark.intro .nm-visor, .logo-mark.intro .nm-crest, .logo-mark.intro .nm-cheeks, .logo-mark.intro .nm-grille { animation: fade-in .6s .7s both; }
+.logo-mark.intro .nm-star { animation: nm-star-in .7s 1s var(--ease-spring) both, nm-twinkle 6s 2s ease-in-out infinite; }
+.logo-mark.intro .nm-eye { animation: nm-ignite .5s 1.15s var(--ease) both, nm-blink 7s 2s infinite, nm-breathe 4s 2s ease-in-out infinite; }
+@keyframes nm-draw { from { stroke-dashoffset: 100; fill-opacity: 0; } 70% { fill-opacity: 0; } }
+@keyframes nm-star-in { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
+@keyframes nm-ignite { from { transform: scaleX(0); opacity: 0; } 60% { transform: scaleX(1.15); opacity: 1; } }
+
+/* Easter egg: whisper + awakening scene ----------------------------------- */
+.egg-whisper {
+  position: fixed; z-index: 70; translate: -50% 0; padding: 8px 14px; border-radius: 999px;
+  background: #0b0e1f; color: #ffcf4a; font-size: 13px; font-weight: 600; letter-spacing: .04em; white-space: nowrap;
+  box-shadow: 0 0 0 1px rgba(255, 207, 74, .35), 0 10px 30px rgba(0, 0, 0, .35);
+  animation: rise .5s var(--ease) both; transition: opacity .5s;
+}
+.egg-whisper.out { opacity: 0; }
+.egg-overlay {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-content: center; justify-items: center; gap: 10px;
+  padding: 24px; text-align: center; color: #f7f1e1;
+  background: radial-gradient(circle at 50% 38%, rgba(60, 46, 10, .96), rgba(4, 5, 10, .98) 62%);
+  opacity: 0; transition: opacity .45s var(--ease);
+}
+.egg-overlay.in { opacity: 1; }
+.egg-overlay::before {      /* faint scanlines */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 4px);
+}
+.egg-mask { width: min(180px, 42vw); height: min(180px, 42vw); filter: drop-shadow(0 0 40px rgba(255, 190, 60, .45)); }
+.egg-mask .nm-eye { animation-duration: .7s, 7s, 3s; }
+.egg-title {
+  margin: 18px 0 4px; font-size: clamp(26px, 5vw, 40px); font-weight: 700; letter-spacing: -.02em;
+  background: linear-gradient(90deg, #ffe08a, #f5b700, #ff8a3d); -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: rise .8s 1.1s var(--ease) both;
+}
+.egg-lines { min-height: 84px; }
+.egg-lines p { margin: 4px 0; font-family: var(--mono); font-size: 14px; color: rgba(247, 241, 225, .85); }
+.egg-actions { display: flex; gap: 10px; margin-top: 14px; opacity: 0; transform: translateY(8px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.egg-overlay.ready .egg-actions { opacity: 1; transform: none; }
+.egg-overlay .btn-quiet { background: rgba(255, 255, 255, .08); color: #f7f1e1; }
+.egg-go { background: linear-gradient(135deg, #f5b700, #ff8a3d); color: #1a1200; font-weight: 700; }
+.egg-go:hover { background: linear-gradient(135deg, #ffcf4a, #ff9d5c); }
+
+/* Eye colour per mask. (The shared gradient can't change per mask, so these fill the eyes directly.) */
+.guardian .logo-mark .nm-eye, .logo-mark.awake .nm-eye, .egg-mask .nm-eye, .trial-mask .nm-eye { fill: #ffcf4a; }
+.trial-mask.angry .nm-eye { fill: #ff3b30; }
+
+/* awake (easter egg): eyes burn gold for a moment */
+.logo-mark.awake { animation: nm-shake .5s var(--ease); }
+@keyframes nm-shake { 20% { transform: rotate(-8deg) scale(1.1); } 60% { transform: rotate(6deg) scale(1.1); } }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Chips ------------------------------------------------------------------ */
+.chip {
+  padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--bg-elev); font-size: 14px; box-shadow: var(--shadow);
+  transition: transform var(--fast) var(--ease), border-color var(--fast), background var(--fast);
+}
+.chip:hover { transform: translateY(-2px); border-color: var(--accent); }
+.chip:active { transform: scale(.97); }
+
+/* Multiple-choice options (chat quiz + arena) ---------------------------- */
+.options { display: grid; gap: 8px; margin-top: 14px; }
+.option {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-elev);
+  transition: border-color var(--fast), transform var(--fast) var(--ease), background var(--fast);
+}
+.option:hover:not(:disabled) { border-color: var(--accent); transform: translateX(2px); }
+.option:disabled { cursor: default; opacity: .55; }
+.option.picked { opacity: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg-elev)); }
+.option.correct { opacity: 1; border-color: var(--success); background: color-mix(in srgb, var(--success) 12%, var(--bg-elev)); animation: pop .5s var(--ease-spring); }
+.option.correct b { background: var(--success); color: #fff; }
+.option.wrong { opacity: 1; border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--bg-elev)); animation: shake .4s var(--ease); }
+.option.wrong b { background: var(--danger); color: #fff; }
+.option b { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--bg-soft); font-size: 13px; }
+.option code, .q-text code { font-family: var(--mono); font-size: .9em; }
+
+/* Dialogs ---------------------------------------------------------------- */
+.sheet {
+  width: min(520px, calc(100vw - 32px)); padding: 22px; border: 0; border-radius: var(--radius-lg);
+  background: var(--bg-elev); color: var(--text); box-shadow: 0 30px 80px rgba(0, 0, 0, .3);
+}
+.sheet.small { width: min(400px, calc(100vw - 32px)); }
+.sheet[open] { animation: sheet-in .45s var(--ease) both; }
+.sheet::backdrop { background: rgba(0, 0, 0, .35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade-in .3s both; }
+.sheet h2 { margin: 0 0 16px; font-size: 20px; letter-spacing: -.02em; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.sheet-head h2 { margin: 0; }
+.inline-form { display: flex; gap: 8px; margin-top: 14px; }
+.inline-form input, .field {
+  flex: 1; min-width: 0; height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg-soft); outline: 0;
+  transition: border-color var(--fast);
+}
+.inline-form input:focus, .field:focus { border-color: var(--accent); }
+.sheet-status { margin: 12px 4px 0; font-size: 13px; color: var(--text-2); }
+.sheet-status.error, .error-text { color: var(--danger); }
+
+/* Toast ------------------------------------------------------------------ */
+.toast {
+  position: fixed; left: 50%; bottom: 96px; z-index: 50; translate: -50% 20px;
+  padding: 10px 18px; border-radius: 999px; font-size: 14px;
+  background: var(--text); color: var(--bg); box-shadow: var(--shadow);
+  opacity: 0; pointer-events: none; transition: opacity .3s var(--ease), translate .3s var(--ease);
+}
+.toast.show { opacity: 1; translate: -50% 0; }
+
+/* Shared animations ------------------------------------------------------ */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+@keyframes pop { 40% { transform: scale(1.02); } }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

@@ -94,6 +94,27 @@ def conversation(conversation_id):
                           (conversation_id, owner())).fetchone()
 
 
+def list_conversations(limit=100):
+    with connect() as db:
+        rows = db.execute('SELECT id,title,updated_at FROM conversations WHERE owner=? '
+                          'ORDER BY updated_at DESC LIMIT ?', (owner(), limit)).fetchall()
+    return [dict(row) for row in rows]
+
+
+def messages(conversation_id, last=None):
+    """All (or the last N) messages as [{'role','content'}], oldest first."""
+    with connect() as db:
+        rows = db.execute('SELECT role,content FROM messages WHERE conversation_id=? ORDER BY id DESC'
+                          + (' LIMIT ?' if last else ''),
+                          (conversation_id, last) if last else (conversation_id,)).fetchall()
+    return [dict(row) for row in reversed(rows)]
+
+
+def delete(conversation_id):
+    with connect() as db:
+        db.execute('DELETE FROM conversations WHERE id=? AND owner=?', (conversation_id, owner()))
+
+
 def save_turn(conversation_id, message, answer, subject, level, quiz):
     with connect() as db:
         # A long AI request may finish after its original conversation expired.

@@ -1,0 +1,47 @@
+{#
+  The Nova Guardian mask — the app's logo. Original design.
+  mask_defs()  : put once per page (shared gradients).
+  mask(cls)    : the mask itself; add classes like "big", "intro", "watch".
+  Colours live in static/css/base.css (--mask-*).
+#}
+{% macro mask_defs() %}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="nm-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="var(--mask-rim-1)"/>
+      <stop offset=".5" stop-color="var(--mask-rim-2)"/>
+      <stop offset="1" stop-color="var(--mask-rim-3)"/>
+    </linearGradient>
+    <linearGradient id="nm-face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="var(--mask-face-1)"/>
+      <stop offset="1" stop-color="var(--mask-face-2)"/>
+    </linearGradient>
+    <radialGradient id="nm-eye" cx=".5" cy=".5" r=".6">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".45" stop-color="var(--mask-eye)"/>
+      <stop offset="1" stop-color="var(--mask-eye)" stop-opacity=".2"/>
+    </radialGradient>
+    <filter id="nm-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+{% endmacro %}
+
+{% macro mask(cls='') %}
+<svg class="logo-mark {{ cls }}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  <path class="nm-shell" d="M32 3C46.5 3 57 13.5 57 28c0 13-8 23.5-17 29.5L32 61l-8-3.5C15 51.5 7 41 7 28 7 13.5 17.5 3 32 3Z"
+        fill="url(#nm-face)" stroke="url(#nm-rim)" stroke-width="2.4" pathLength="100"/>
+  <path class="nm-crest" d="M32 7v9M22 9.5l3 6M42 9.5l-3 6" stroke="url(#nm-rim)" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".55"/>
+  <path class="nm-star" d="M32 15.5l1.7 3.6 3.8 1.5-3.8 1.5L32 25.8l-1.7-3.7-3.8-1.5 3.8-1.5Z" fill="url(#nm-rim)"/>
+  <path class="nm-visor" d="M12.5 29.5Q32 23 51.5 29.5L49 37.5Q32 33 15 37.5Z" fill="var(--mask-visor)"/>
+  <g class="nm-eyes" filter="url(#nm-glow)">
+    <path class="nm-eye" d="M18 31.5 28 30l-1.2 3.6-7.5 1.1Z" fill="url(#nm-eye)"/>
+    <path class="nm-eye" d="M46 31.5 36 30l1.2 3.6 7.5 1.1Z" fill="url(#nm-eye)"/>
+  </g>
+  <path class="nm-scan" d="M14 33.5h36" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity="0"/>
+  <path class="nm-cheeks" d="M14 40l7 9M50 40l-7 9" stroke="url(#nm-rim)" stroke-width="1.3" stroke-linecap="round" opacity=".5"/>
+  <path class="nm-grille" d="M28.5 45v6M32 45.5v7M35.5 45v6" stroke="var(--mask-grille)" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
+{% endmacro %}
