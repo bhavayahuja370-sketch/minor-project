@@ -1,0 +1,231 @@
+{% from "_mask.html" import mask, mask_defs, spark %}
+{% from "_icons.html" import topic_icon %}
+{% set L = config.landing %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ L.title }}</title>
+  <meta name="description" content="{{ L.description }}">
+  <meta property="og:title" content="{{ L.title }}">
+  <meta property="og:description" content="{{ L.description }}">
+  <meta name="theme-color" content="#000000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body>
+  {{ mask_defs() }}
+  <header class="nav" id="nav">
+    <a class="logo" href="/">{{ spark() }}{{ config.appName }}</a>
+    <div class="nav-links">
+      <a class="nav-link" href="#try">{{ L.try.eyebrow }}</a>
+      <a class="nav-link" href="/arena">Arena</a>
+      <a class="nav-link" href="/code">{{ config.codeName }}</a>
+      <a class="btn nav-cta" href="/chat">{{ L.nav_start }}</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero: the promise, one action, the proof right under it ------------ -->
+    <section class="hero">
+      <div class="intro">
+        {{ mask('hero-mask intro watch') }}
+        <p class="eyebrow">{{ L.eyebrow }}</p>
+        <h1>
+          {{ L.headline }}<br><span class="rotator" id="rotator"><span class="word">{{ config.tryTopics[0] }}</span></span><span class="dot">.</span>
+          <span class="end">{{ L.headline_end }}</span>
+        </h1>
+        <p class="lede">{{ L.lede }}</p>
+        <form class="start" id="startForm">
+          <label class="sr-only" for="nameInput">{{ L.name_placeholder }}</label>
+          <input id="nameInput" maxlength="30" autocomplete="given-name" placeholder="{{ L.name_placeholder }}">
+          <button class="btn go" type="submit">{{ L.cta }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+        <ul class="trust">
+          {% for t in L.trust %}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>{{ t }}</li>{% endfor %}
+        </ul>
+      </div>
+
+      <!-- The phone (pure CSS 3D; drag it to spin): titanium frame, glass back, a real screen -->
+      <div class="stage" id="stage" aria-hidden="true">
+        <div class="float">
+          <div class="phone" id="phone">
+            {# a stack of metal slices = the solid titanium side band #}
+            {% for z in range(-8, 9) %}<div class="layer" style="--z:{{ z }}px"></div>{% endfor %}
+            {# side buttons: action + volume on the left, power on the right #}
+            <i class="key left k-action"></i><i class="key left k-up"></i><i class="key left k-down"></i><i class="key right k-power"></i>
+
+            <div class="face back">
+              <div class="back-glass">
+                <div class="camera">
+                  <i class="lens l1"></i><i class="lens l2"></i><i class="lens l3"></i>
+                  <i class="flash"></i><i class="sensor"></i>
+                </div>
+                <div class="back-logo">{{ spark() }}</div>
+              </div>
+              <div class="sheen"></div>
+            </div>
+
+            <div class="face front">
+              <div class="glass">
+                <div class="screen">
+                  <div class="status">
+                    <b class="clock" id="phoneClock">9:41</b>
+                    <span class="island"><i></i></span>
+                    <span class="icons"><i class="sig"><b></b><b></b><b></b><b></b></i><i class="wifi"></i><i class="batt"><b></b></i></span>
+                  </div>
+                  <div class="s-head">{{ spark() }}{{ config.appName }}</div>
+                  <div class="s-msg me m1">{{ L.phone.ask }}</div>
+                  <div class="s-msg bot m2"><i></i><i></i><i class="short"></i></div>
+                  <div class="s-msg me m3">{{ L.phone.quiz }}</div>
+                  <div class="s-quiz m4"><span>A</span><span class="ok">B</span><span>C</span><span>D</span></div>
+                  <div class="s-input"><span>{{ L.phone.input }}</span><i></i></div>
+                  <div class="home-bar"></div>
+                </div>
+                <div class="glare"></div>
+              </div>
+              <div class="sheen"></div>
+            </div>
+          </div>
+        </div>
+        <div class="base"></div>
+      </div>
+    </section>
+
+    <!-- Proof: real numbers, counted from content.py ------------------------ -->
+    <section class="proof reveal" aria-label="{{ config.appName }} in numbers">
+      {% for s in L.stats %}
+      <div class="stat"><b data-count="{{ s.value }}">{{ s.value }}</b><span>{{ s.label }}</span></div>
+      {% endfor %}
+    </section>
+
+    <!-- Try it: a real question, checked on the server ---------------------- -->
+    <section class="try" id="try">
+      <div class="section-head reveal">
+        <p class="kicker">{{ L.try.eyebrow }}</p>
+        <h2>{{ L.try.title }}</h2>
+        <p class="sub">{{ L.try.text }}</p>
+      </div>
+      <div class="try-box reveal">
+        <div class="chips" id="tryChips" role="group" aria-label="Topic">
+          {% for name in config.tryTopics %}
+          <button class="chip{% if loop.first %} on{% endif %}" type="button" data-topic="{{ name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ topic_icon(name) }}<span>{{ name }}</span></button>
+          {% endfor %}
+        </div>
+        <div class="try-card" id="tryCard">
+          <div class="try-top"><span class="try-topic" id="tryTopic">{{ config.tryTopics[0] }}</span><span class="try-streak" id="tryStreak" hidden></span></div>
+          <p class="try-q" id="tryQ" aria-live="polite">{{ L.try.loading }}</p>
+          <div class="try-options" id="tryOptions"></div>
+          <div class="try-result" id="tryResult" hidden aria-live="polite">
+            <p class="verdict" id="tryVerdict"></p>
+            <p class="why" id="tryWhy"></p>
+            <div class="try-actions">
+              <button class="btn btn-quiet" type="button" id="tryNext">{{ L.try.next }}</button>
+              <a class="btn" href="/chat">{{ L.try.more }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works ------------------------------------------------------- -->
+    <section class="steps">
+      <h2 class="reveal">{{ L.steps_title }}</h2>
+      <ol>
+        {% for s in L.steps %}
+        <li class="step reveal"><span class="num">{{ loop.index }}</span><h3>{{ s.title }}</h3><p>{{ s.text }}</p></li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <!-- Features: a bento grid, each card with a small live picture --------- -->
+    <section class="features">
+      <h2 class="reveal">{{ L.features_title }}<br><span class="dim">{{ L.features_dim }}</span></h2>
+      {% set A = L.art %}
+      <div class="bento">
+        {% for f in L.features %}
+        <article class="tile f-{{ f.id }} reveal">
+          <div class="art" aria-hidden="true">
+            {% if f.id == 'ask' %}
+              <div class="a-chat">
+                <span class="a-me">{{ A.ask }}</span>
+                <span class="a-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>{{ A.file }}</span>
+                <span class="a-bot"><i></i><i></i><i class="short"></i></span>
+              </div>
+            {% elif f.id == 'quiz' %}
+              <div class="a-quiz"><span>A</span><span class="ok">B</span><span>C</span><span>D</span></div>
+            {% elif f.id == 'cards' %}
+              <div class="a-card"><div class="a-flip"><span class="a-front">{{ A.card_front }}</span><span class="a-back">{{ A.card_back }}</span></div></div>
+            {% elif f.id == 'voice' %}
+              <div class="a-voice"><span class="a-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>{% for i in range(9) %}<i style="--i:{{ i }}"></i>{% endfor %}</div>
+            {% elif f.id == 'arena' %}
+              <div class="a-board">{% for h, label in [(68, '2'), (96, A.you), (50, '3')] %}<span class="{{ 'me' if loop.index == 2 }}" style="--h:{{ h }}%;--i:{{ loop.index0 }}"><b>{{ label }}</b></span>{% endfor %}<em class="a-xp">{{ A.xp }}</em></div>
+            {% elif f.id == 'code' %}
+              <div class="a-code">
+                <div class="a-ed">{% for line in A.code %}<code style="--i:{{ loop.index0 }};--n:{{ line|length }}">{{ line }}</code>{% endfor %}</div>
+                <div class="a-out">{% for line in A.output %}<span style="--i:{{ loop.index0 }}">{{ line }}</span>{% endfor %}</div>
+              </div>
+            {% elif f.id == 'mistakes' %}
+              <div class="a-days">{% for d in A.days %}<span style="--i:{{ loop.index0 }}"><i></i>{{ d }}</span>{% endfor %}</div>
+            {% endif %}
+          </div>
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.text }}</p>
+          {% if f.link %}<a class="more" href="{{ f.link }}">{{ f.cta }} <span aria-hidden="true">→</span></a>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- The old way vs with Nova ------------------------------------------- -->
+    <section class="compare">
+      <h2 class="reveal">{{ L.compare_title }}</h2>
+      <div class="vs reveal">
+        <div class="col old">
+          <p class="col-title">{{ L.compare_old }}</p>
+          <ul>{% for old, new in L.compare %}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>{{ old }}</li>{% endfor %}</ul>
+        </div>
+        <div class="col new">
+          <p class="col-title">{{ spark() }}{{ L.compare_new }}</p>
+          <ul>{% for old, new in L.compare %}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>{{ new }}</li>{% endfor %}</ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ: answer the doubts right before the last ask ------------------- -->
+    <section class="faq">
+      <h2 class="reveal">{{ L.faq_title }}</h2>
+      <div class="qa reveal">
+        {% for item in L.faq %}
+        <details><summary>{{ item.q }}<i aria-hidden="true"></i></summary><p>{{ item.a }}</p></details>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="closing reveal">
+      {{ spark('closing-spark') }}
+      <h2>{{ L.closing_title }}</h2>
+      <p class="sub">{{ L.closing_text }}</p>
+      <a class="btn go" href="/chat" id="openApp">{{ L.closing_cta }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <ul class="trust">
+        {% for t in L.trust %}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>{{ t }}</li>{% endfor %}
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>{{ spark() }}{{ L.footer }}</span>
+    <nav><a href="/chat">Chat</a><a href="/arena">Arena</a><a href="/code">{{ config.codeName }}</a></nav>
+  </footer>
+
+  <script>window.NOVA = {{ config | tojson }};</script>
+  <script src="{{ url_for('static', filename='js/ambient.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/egg.js') }}"></script>
+</body>
+</html>
